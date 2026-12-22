@@ -1199,27 +1199,30 @@ ng generate component features/landing/components/final-cta
 #### Sprint 4.1: Optimización
 ```
 Performance:
-- [ ] Imágenes optimizadas (WebP + fallback)
-- [ ] Lazy loading implementado
+- [x] Imágenes optimizadas (WebP + fallback) — `landing:images` + `app-landing-picture`
+- [x] Lazy loading implementado — hero LCP `eager` + `fetchpriority=high`; resto `lazy`
 - [ ] Bundle size < 500KB inicial
 - [ ] Critical CSS inlined
 
 SEO:
-- [ ] Meta tags completos
-- [ ] Schema.org markup (LocalBusiness, Product)
-- [ ] Open Graph tags
-- [ ] Sitemap.xml
-- [ ] robots.txt
+- [x] Meta tags completos — `SeoCoordinatorService` + `index.html` baseline
+- [x] Schema.org markup (Organization, WebSite, Product) — ver `seo-structured-data.ts`
+- [x] Open Graph tags
+- [x] Sitemap.xml — estático + API dinámica (`sync-seo-artifacts`)
+- [x] robots.txt
 
 Accesibilidad:
-- [ ] Navegación por teclado completa
-- [ ] Alt texts en todas las imágenes
-- [ ] Contraste WCAG AA
-- [ ] Focus states visibles
+- [x] Navegación por teclado completa — dock, carrusel, trace tabs, skip link
+- [x] Alt texts en todas las imágenes — i18n `landing.marea.images.*`
+- [x] Contraste WCAG AA — tokens Marea + Material overrides
+- [x] Focus states visibles — `:focus-visible` en landing
 - [ ] Screen reader testing
 ```
 
 #### Sprint 4.2: Testing & QA
+
+Runbook: [`marea-alta-landing-launch.md`](./marea-alta-landing-launch.md) — `npm run qa:landing`, `npm run qa:lighthouse`.
+
 ```
 Cross-browser:
 - [ ] Chrome (Windows, Mac, Android)
@@ -1234,13 +1237,17 @@ Devices:
 - [ ] Desktop 1920px
 
 Tools:
-- [ ] Lighthouse (>90 todas las métricas)
+- [x] Playwright landing + launch suite (`web/e2e/landing*.spec.ts`)
+- [ ] Lighthouse (>90 todas las métricas) — `npm run qa:lighthouse`
 - [ ] WAVE (0 errores de accesibilidad)
 - [ ] GTmetrix (grado A)
 - [ ] PageSpeed Insights (>90)
 ```
 
 #### Sprint 4.3: Deployment
+
+Ver [`marea-alta-landing-launch.md`](./marea-alta-landing-launch.md) + [`vps-deploy.md`](./vps-deploy.md) §6.
+
 ```bash
 # Build de producción
 ng build --configuration production
@@ -1258,10 +1265,10 @@ webpack-bundle-analyzer dist/marea-alta-landing/stats.json
 ```
 
 **Pre-launch Checklist:**
-- [ ] Analytics instalado (Google Analytics 4)
-- [ ] Formulario conectado a backend/email
-- [ ] WhatsApp link con mensaje predefinido
-- [ ] Favicon y app icons
+- [ ] Analytics instalado (Google Analytics 4) — hook listo; falta ID en `environment.prod.ts`
+- [x] Formulario conectado a backend/email — `POST /public/contact/landing`
+- [x] WhatsApp link con mensaje predefinido — i18n `finalCta.whatsappUrl`
+- [x] Favicon y app icons — `marea-alta-favicon.png` + manifest
 - [ ] 404 page personalizada
 - [ ] Privacy policy y términos (si aplica)
 
