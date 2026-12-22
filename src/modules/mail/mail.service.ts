@@ -96,6 +96,55 @@ export class MailService {
     });
   }
 
+  async sendLandingContactLead(payload: {
+    to: string;
+    name: string;
+    email: string;
+    phone: string;
+    interest: string;
+    message: string;
+  }): Promise<void> {
+    const interestLabel: Record<string, string> = {
+      retail: 'Consumidor / retail',
+      restaurant: 'Restaurante / food service',
+      wholesale: 'Mayorista / distribución',
+    };
+    const interest = interestLabel[payload.interest] ?? payload.interest;
+    const messageBlock = payload.message
+      ? `\n\nMensaje:\n${payload.message}`
+      : '';
+
+    const text = [
+      'Nuevo contacto desde la landing Marea Alta',
+      '',
+      `Nombre: ${payload.name}`,
+      `Email: ${payload.email}`,
+      `Teléfono: ${payload.phone}`,
+      `Interés: ${interest}`,
+      messageBlock,
+    ].join('\n');
+
+    const html = `
+      <p><strong>Nuevo contacto</strong> desde la landing Marea Alta</p>
+      <ul>
+        <li><strong>Nombre:</strong> ${escapeHtml(payload.name)}</li>
+        <li><strong>Email:</strong> ${escapeHtml(payload.email)}</li>
+        <li><strong>Teléfono:</strong> ${escapeHtml(payload.phone)}</li>
+        <li><strong>Interés:</strong> ${escapeHtml(interest)}</li>
+      </ul>
+      ${payload.message ? `<p><strong>Mensaje:</strong></p><p>${escapeHtml(payload.message).replace(/\n/g, '<br/>')}</p>` : ''}
+    `;
+
+    await this.sendHtml({
+      to: payload.to,
+      replyTo: payload.email,
+      subject: `[Marea Alta] Contacto landing — ${payload.name}`,
+      html,
+      text,
+      fromName: 'Marea Alta Web',
+    });
+  }
+
   private async sendHtml(options: {
     to: string;
     subject: string;
@@ -119,4 +168,12 @@ export class MailService {
       text: options.text,
     });
   }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
