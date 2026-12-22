@@ -73,6 +73,8 @@ const ACTOR_SEEDS = [
     type: ActorType.FARM,
     location: 'El Oro, Ecuador',
     contact: 'granja@hualtaco.com',
+    latitude: -3.741,
+    longitude: -79.804,
   },
   {
     key: 'lab' as const,
@@ -95,8 +97,10 @@ const ACTOR_SEEDS = [
     id: 'seed-copacker-001',
     name: 'Marea Alta',
     type: ActorType.CO_PACKER,
-    location: 'Ecuador',
+    location: 'Machala, El Oro, Ecuador',
     contact: 'ops@brisasdelmar.com',
+    latitude: -3.258,
+    longitude: -79.961,
   },
   {
     key: 'distributor' as const,
@@ -159,6 +163,8 @@ async function main() {
         type: a.type,
         location: a.location,
         contact: a.contact ?? null,
+        latitude: 'latitude' in a ? (a.latitude ?? null) : undefined,
+        longitude: 'longitude' in a ? (a.longitude ?? null) : undefined,
       },
       create: {
         id: a.id,
@@ -166,6 +172,8 @@ async function main() {
         type: a.type,
         location: a.location,
         contact: a.contact,
+        latitude: 'latitude' in a ? a.latitude : undefined,
+        longitude: 'longitude' in a ? a.longitude : undefined,
       },
     });
     actors[a.key] = row;

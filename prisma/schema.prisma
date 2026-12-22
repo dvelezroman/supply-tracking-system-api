@@ -94,10 +94,13 @@ model User {
 /// (e.g. a farm that also does co-packing) by registering separate Actor records.
 model Actor {
   id       String    @id @default(uuid())
-  name     String
-  type     ActorType
-  location String?
-  contact  String?
+  name      String
+  type      ActorType
+  location  String?
+  /// WGS84 — shown on public trace map when farm/location visibility allows
+  latitude  Float?
+  longitude Float?
+  contact   String?
   metadata Json?
 
   users  User[]

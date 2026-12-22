@@ -101,10 +101,20 @@ export type PublicTraceLotPayload = {
   poolNumber: number | null;
   harvestWeightGrams: number | null;
   origin: {
-    farm: { name: string | null; location: string | null };
+    farm: {
+      name: string | null;
+      location: string | null;
+      latitude: number | null;
+      longitude: number | null;
+    };
     lab: { name: string | null; location: string | null };
     maturation: { name: string | null; location: string | null };
-    coPacker: { name: string | null; location: string | null };
+    coPacker: {
+      name: string | null;
+      location: string | null;
+      latitude: number | null;
+      longitude: number | null;
+    };
   };
   deliveryTotals?: LotAvailabilityComputed | null;
   venueDeliveryTotals?: {
@@ -155,10 +165,10 @@ export function buildPublicTracePayload(
     poolNumber: number;
     harvestWeightGrams: number;
     product: { name: string; sku: string; category: string | null };
-    farm: { name: string; location: string | null };
+    farm: { name: string; location: string | null; latitude: number | null; longitude: number | null };
     lab: { name: string; location: string | null };
     maturation: { name: string; location: string | null };
-    coPacker: { name: string; location: string | null };
+    coPacker: { name: string; location: string | null; latitude: number | null; longitude: number | null };
   },
   events: Array<
     TraceabilityEvent & {
@@ -193,6 +203,10 @@ export function buildPublicTracePayload(
       farm: {
         name: show('showFarmName') ? lot.farm.name : null,
         location: show('showFarmLocation') ? lot.farm.location : null,
+        latitude:
+          show('showFarmLocation') && lot.farm.latitude != null ? lot.farm.latitude : null,
+        longitude:
+          show('showFarmLocation') && lot.farm.longitude != null ? lot.farm.longitude : null,
       },
       lab: {
         name: show('showParticipantLab') ? lot.lab.name : null,
@@ -205,6 +219,14 @@ export function buildPublicTracePayload(
       coPacker: {
         name: show('showParticipantCoPacker') ? lot.coPacker.name : null,
         location: show('showParticipantCoPacker') ? lot.coPacker.location : null,
+        latitude:
+          show('showParticipantCoPacker') && lot.coPacker.latitude != null
+            ? lot.coPacker.latitude
+            : null,
+        longitude:
+          show('showParticipantCoPacker') && lot.coPacker.longitude != null
+            ? lot.coPacker.longitude
+            : null,
       },
     },
   };
