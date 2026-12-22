@@ -180,6 +180,8 @@ export function buildPublicTracePayload(
 ): { lot: PublicTraceLotPayload; events: PublicTraceEventPayload[] } {
   const show = (k: PublicVisibilityKey) => vis[k] !== false;
   const mode = options?.mode ?? 'lot-package';
+  const showHarvestFarm =
+    show('showFarmName') || show('showFarmLocation');
 
   const lotOut: PublicTraceLotPayload = {
     lotCode: show('showLotCode') ? lot.lotCode : null,
@@ -204,9 +206,9 @@ export function buildPublicTracePayload(
         name: show('showFarmName') ? lot.farm.name : null,
         location: show('showFarmLocation') ? lot.farm.location : null,
         latitude:
-          show('showFarmLocation') && lot.farm.latitude != null ? lot.farm.latitude : null,
+          showHarvestFarm && lot.farm.latitude != null ? lot.farm.latitude : null,
         longitude:
-          show('showFarmLocation') && lot.farm.longitude != null ? lot.farm.longitude : null,
+          showHarvestFarm && lot.farm.longitude != null ? lot.farm.longitude : null,
       },
       lab: {
         name: show('showParticipantLab') ? lot.lab.name : null,
