@@ -201,6 +201,8 @@ export SEO_SYNC_API_BASE=https://tu-api.com/api/v0   # prebuild → sitemap + pr
 npm run build
 ```
 
+`prebuild` regenera `.webp` de la landing si cambiaste PNG/JPEG: con `npm ci` usa **sharp** (sin paquetes extra). Opcional en el host: `sudo apt install -y webp` (`cwebp`, algo más rápido). Los `.webp` ya versionados en git bastan si no tocaste rasters.
+
 API: `PUBLIC_SITE_URL=https://www.marea-alta.ec` para `GET /api/v0/public/seo/sitemap.xml`. Opcional: proxy nginx `/sitemap.xml` → API.
 
 Desde la raíz del monorepo (con el `package.json` wrapper del repo):
