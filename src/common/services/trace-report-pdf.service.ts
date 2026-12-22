@@ -127,7 +127,16 @@ export class TraceReportPdfService {
         logoBuffer,
         lotCode: input.lot.lotCode,
       };
-      const paintWatermark = () => this.drawPageWatermark(doc, watermarkCtx);
+      let paintingWatermark = false;
+      const paintWatermark = () => {
+        if (paintingWatermark) return;
+        paintingWatermark = true;
+        try {
+          this.drawPageWatermark(doc, watermarkCtx);
+        } finally {
+          paintingWatermark = false;
+        }
+      };
       doc.on('pageAdded', paintWatermark);
       paintWatermark();
 
@@ -228,8 +237,11 @@ export class TraceReportPdfService {
 
     const tileStepX = 210;
     const tileStepY = 165;
-    for (let row = 0; row < 7; row++) {
-      for (let col = 0; col < 5; col++) {
+    /** Keep tiles on-page — PDFKit adds pages if `text()` y exceeds the page (infinite `pageAdded` loop). */
+    const maxTileRow = Math.max(0, Math.floor((PAGE_H - 48) / tileStepY));
+    const maxTileCol = Math.max(0, Math.ceil(PAGE_W / tileStepX));
+    for (let row = 0; row <= maxTileRow; row++) {
+      for (let col = 0; col < maxTileCol; col++) {
         const tx = col * tileStepX - 30;
         const ty = row * tileStepY + 20;
         doc.save();
