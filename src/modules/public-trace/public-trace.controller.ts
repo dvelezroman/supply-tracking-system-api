@@ -17,6 +17,8 @@ import { LotsService } from '../lots/lots.service';
 import { SkipEnvelope } from '../../common/decorators/skip-envelope.decorator';
 import { QrService } from '../../common/services/qr.service';
 import { PdfService, QR_PER_PAGE, type QrPdfLayout } from '../../common/services/pdf.service';
+import { TraceReportPdfService } from '../../common/services/trace-report-pdf.service';
+import type { TraceReportLang } from '../../common/label/trace-report-pdf.labels';
 import { buildGlobalTraceEntryUrl } from '../../common/trace/trace-url.util';
 
 const MAX_COPIES = 500;
@@ -30,8 +32,13 @@ export class PublicTraceController {
     private readonly lotsService: LotsService,
     private readonly qrService: QrService,
     private readonly pdfService: PdfService,
+    private readonly traceReportPdfService: TraceReportPdfService,
     private readonly configService: ConfigService,
   ) {}
+
+  private parseReportLang(raw: string | undefined): TraceReportLang {
+    return raw?.trim().toLowerCase() === 'en' ? 'en' : 'es';
+  }
 
   @Get('restaurant/:slug')
   @ApiOperation({
@@ -44,6 +51,36 @@ export class PublicTraceController {
   @ApiResponse({ status: 404, description: 'Restaurant or linked lot not found' })
   getTraceByRestaurant(@Param('slug') slug: string) {
     return this.publicTraceService.getPublicTraceByRestaurantSlug(slug);
+  }
+
+  @Get('restaurant/:slug/pdf')
+  @ApiOperation({
+    summary: 'Printable traceability report PDF (restaurant menu QR) — no auth',
+    description:
+      'Structured A4 PDF with lot specs, supply chain participants, and event timeline — not a screen capture.',
+  })
+  @ApiParam({ name: 'slug', example: 'marea-alta-bistro' })
+  @ApiQuery({ name: 'lang', required: false, enum: ['es', 'en'] })
+  @ApiProduces('application/pdf')
+  async getRestaurantTracePdf(
+    @Param('slug') slug: string,
+    @Query('lang') lang: string | undefined,
+    @Res() res: Response,
+  ) {
+    const trace = await this.publicTraceService.getPublicTraceByRestaurantSlug(slug);
+    const pdf = await this.traceReportPdfService.generate({
+      lang: this.parseReportLang(lang),
+      generatedAt: trace.generatedAt,
+      traceUrl: trace.traceUrl,
+      lot: trace.lot,
+      events: trace.events,
+      restaurant: trace.restaurant,
+    });
+    const filename = `trazabilidad-${trace.lot.lotCode ?? slug}.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', pdf.length);
+    res.send(pdf);
   }
 
   @Get('qr/pdf')
@@ -125,6 +162,38 @@ export class PublicTraceController {
   @ApiResponse({ status: 200, description: 'Matching lot codes (may be empty)' })
   resolveLotCode(@Query() query: ResolveLotCodeQueryDto) {
     return this.lotsService.resolveLotCodesByLabelSegments(query);
+  }
+
+  @Get(':lotCode/pdf')
+  @ApiOperation({
+    summary: 'Printable traceability report PDF — no auth required',
+    description:
+      'Structured A4 PDF with lot specs, origin, participants, and full event timeline — designed for printing.',
+  })
+  @ApiParam({ name: 'lotCode', example: 'P2-0226-PD-IQF-A' })
+  @ApiQuery({ name: 'lang', required: false, enum: ['es', 'en'] })
+  @ApiProduces('application/pdf')
+  @ApiResponse({ status: 200, description: 'Traceability report PDF' })
+  @ApiResponse({ status: 404, description: 'Lot not found' })
+  async getTracePdf(
+    @Param('lotCode') lotCode: string,
+    @Query('lang') lang: string | undefined,
+    @Res() res: Response,
+  ) {
+    const trace = await this.publicTraceService.getPublicTrace(lotCode);
+    const pdf = await this.traceReportPdfService.generate({
+      lang: this.parseReportLang(lang),
+      generatedAt: trace.generatedAt,
+      traceUrl: trace.traceUrl,
+      lot: trace.lot,
+      events: trace.events,
+    });
+    const code = trace.lot.lotCode ?? lotCode;
+    const filename = `trazabilidad-${code}.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', pdf.length);
+    res.send(pdf);
   }
 
   @Get(':lotCode')
