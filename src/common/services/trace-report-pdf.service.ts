@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { EventType } from '@prisma/client';
 import * as PDFDocument from 'pdfkit';
 import { QrService } from './qr.service';
-import { fetchLabelLogo } from '../label/label-logo.util';
+import { fetchTraceReportBrandLogos } from '../label/label-logo.util';
 import {
   eventTypeLabel,
   journeyStagesDone,
@@ -96,10 +96,8 @@ export class TraceReportPdfService {
     const L = traceReportStrings(lang);
     const brandName =
       this.configService.get<string>('labelBrandName')?.trim() || 'MAREA ALTA';
-    const logoUrl = this.configService.get<string>('labelLogoUrl')?.trim();
-
-    const [logoBuffer, qrBuffer] = await Promise.all([
-      fetchLabelLogo(logoUrl || undefined),
+    const [brandLogos, qrBuffer] = await Promise.all([
+      fetchTraceReportBrandLogos(),
       input.traceUrl
         ? this.qrService.generatePngForPdfLabel(input.traceUrl, 320)
         : Promise.resolve(null),
@@ -124,7 +122,7 @@ export class TraceReportPdfService {
       const watermarkCtx = {
         L,
         brandName,
-        logoBuffer,
+        logoBuffer: brandLogos.watermark,
         lotCode: input.lot.lotCode,
       };
       let paintingWatermark = false;
@@ -143,7 +141,7 @@ export class TraceReportPdfService {
       let y = this.drawHeader(doc, {
         L,
         brandName,
-        logoBuffer,
+        logoBuffer: brandLogos.header,
         productName: input.lot.product.name,
         lotCode: input.lot.lotCode,
       });
@@ -258,44 +256,49 @@ export class TraceReportPdfService {
 
     if (ctx.logoBuffer) {
       try {
-        doc.opacity(0.1);
-        doc.image(ctx.logoBuffer, cx - 105, cy - 95, {
-          fit: [210, 58],
+        doc.opacity(0.11);
+        doc.image(ctx.logoBuffer, cx - 72, cy - 118, {
+          fit: [144, 130],
           align: 'center',
           valign: 'center',
         });
       } catch {
-        /* optional logo */
+        doc.opacity(0.09);
+        doc
+          .font('Helvetica-Bold')
+          .fontSize(34)
+          .fillColor(BRAND)
+          .text(ctx.brandName, cx - 150, cy - 20, { width: 300, align: 'center' });
       }
+    } else {
+      doc.opacity(0.09);
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(34)
+        .fillColor(BRAND)
+        .text(ctx.brandName, cx - 150, cy - 20, { width: 300, align: 'center' });
     }
-
-    doc.opacity(0.09);
-    doc
-      .font('Helvetica-Bold')
-      .fontSize(34)
-      .fillColor(BRAND)
-      .text(ctx.brandName, cx - 150, cy + 8, { width: 300, align: 'center' });
 
     doc.opacity(0.08);
     doc
       .font('Helvetica-Bold')
       .fontSize(10)
       .fillColor(BRAND)
-      .text(ctx.L.watermarkOfficial, cx - 150, cy + 52, { width: 300, align: 'center' });
+      .text(ctx.L.watermarkOfficial, cx - 150, cy + 22, { width: 300, align: 'center' });
 
     if (ctx.lotCode) {
       doc
         .font('Helvetica')
         .fontSize(11)
         .fillColor(MUTED)
-        .text(ctx.lotCode, cx - 150, cy + 70, { width: 300, align: 'center' });
+        .text(ctx.lotCode, cx - 150, cy + 40, { width: 300, align: 'center' });
     }
 
     doc
       .font('Helvetica')
       .fontSize(7.5)
       .fillColor(MUTED)
-      .text(ctx.L.watermarkAntiFraud, cx - 170, cy + 88, { width: 340, align: 'center' });
+      .text(ctx.L.watermarkAntiFraud, cx - 170, cy + 58, { width: 340, align: 'center' });
 
     doc.restore();
     doc.opacity(1);
@@ -312,14 +315,17 @@ export class TraceReportPdfService {
       lotCode: string | null;
     },
   ): number {
-    const bandH = 108;
+    const bandH = 118;
     doc.rect(0, 0, PAGE_W, bandH).fill(BRAND);
 
-    const logoMaxW = 120;
-    const logoMaxH = 36;
+    const logoMaxW = 88;
+    const logoMaxH = 78;
+    const textX = MARGIN_X + logoMaxW + 14;
+    const textW = CONTENT_W - logoMaxW - 14;
+
     if (ctx.logoBuffer) {
       try {
-        doc.image(ctx.logoBuffer, MARGIN_X, 22, {
+        doc.image(ctx.logoBuffer, MARGIN_X, 14, {
           fit: [logoMaxW, logoMaxH],
           valign: 'center',
         });
@@ -340,15 +346,15 @@ export class TraceReportPdfService {
 
     doc
       .font('Helvetica-Bold')
-      .fontSize(18)
+      .fontSize(17)
       .fillColor(WHITE)
-      .text(ctx.L.docTitle, MARGIN_X, 58, { width: CONTENT_W - 80, align: 'left' });
+      .text(ctx.L.docTitle, textX, 36, { width: textW, align: 'left' });
 
     doc
       .font('Helvetica')
       .fontSize(9)
       .fillColor('#c5cae9')
-      .text(ctx.L.tagline, MARGIN_X, 82, { width: CONTENT_W });
+      .text(ctx.L.tagline, textX, 62, { width: textW });
 
     let y = bandH + 22;
 

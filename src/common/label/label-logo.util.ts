@@ -8,6 +8,37 @@ const logger = new Logger('LabelLogoUtil');
 /** Bundled Marea Alta logo used when LABEL_LOGO_URL is missing or unreachable. */
 export const DEFAULT_LABEL_LOGO_FALLBACK = join(__dirname, '..', '..', 'assets', 'marea-alta-logo.png');
 
+/** Official kit — white wordmark for dark PDF headers (trace report). */
+export const TRACE_REPORT_LOGO_HEADER = join(
+  __dirname,
+  '..',
+  '..',
+  'assets',
+  'brand',
+  'marea-alta-blanco-vertical.png',
+);
+
+/** Official kit — blue wordmark for light backgrounds / watermarks (trace report). */
+export const TRACE_REPORT_LOGO_WATERMARK = join(
+  __dirname,
+  '..',
+  '..',
+  'assets',
+  'brand',
+  'marea-alta-azul-vertical.png',
+);
+
+export async function fetchTraceReportBrandLogos(): Promise<{
+  header: Buffer | null;
+  watermark: Buffer | null;
+}> {
+  const [header, watermark] = await Promise.all([
+    fetchLabelLogo(TRACE_REPORT_LOGO_HEADER, false),
+    fetchLabelLogo(TRACE_REPORT_LOGO_WATERMARK, false),
+  ]);
+  return { header, watermark };
+}
+
 /** Bundled BitFlow logo used when BITFLOW_LOGO_URL is missing or unreachable. */
 export const DEFAULT_BITFLOW_LOGO_FALLBACK = join(__dirname, '..', '..', 'assets', 'bitflow-logo.png');
 
