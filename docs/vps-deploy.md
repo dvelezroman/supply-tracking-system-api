@@ -197,8 +197,11 @@ Monorepo (`api/` + `web/` en el mismo clone):
 ```bash
 cd /var/www/supply-tracking-system/web
 npm ci   # incluye devDependencies (@angular/cli); no uses --omit=dev
+export SEO_SYNC_API_BASE=https://tu-api.com/api/v0   # prebuild → sitemap + prerender-routes.txt
 npm run build
 ```
+
+API: `PUBLIC_SITE_URL=https://www.marea-alta.ec` para `GET /api/v0/public/seo/sitemap.xml`. Opcional: proxy nginx `/sitemap.xml` → API.
 
 Desde la raíz del monorepo (con el `package.json` wrapper del repo):
 
