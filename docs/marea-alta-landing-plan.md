@@ -1237,7 +1237,7 @@ Devices:
 - [ ] Desktop 1920px
 
 Tools:
-- [x] Playwright landing + launch suite (`web/e2e/landing*.spec.ts`)
+- [x] Playwright landing + launch suite — `npm run qa:landing:dist` (15 tests)
 - [ ] Lighthouse (>90 todas las métricas) — `npm run qa:lighthouse`
 - [ ] WAVE (0 errores de accesibilidad)
 - [ ] GTmetrix (grado A)

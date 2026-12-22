@@ -6,13 +6,13 @@
 cd web
 npm ci --include=dev
 
-# App en dev (Playwright levanta `ng serve` si no hay PLAYWRIGHT_BASE_URL)
-npm run qa:landing
-
-# Contra build estático + API SEO sync
+# Recomendado (mismo artefacto que prod)
 export SEO_SYNC_API_BASE=https://<tu-api>/api/v0
 npm run build
 npm run qa:landing:dist
+
+# Dev rápido (`ng serve` fresco en :4200; si el puerto está ocupado reinicia el server)
+npm run qa:landing
 
 # Lighthouse (Chrome instalado). Con dev server:
 npm run start -- --host 127.0.0.1 --port 4200
