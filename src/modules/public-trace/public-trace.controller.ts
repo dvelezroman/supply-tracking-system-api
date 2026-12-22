@@ -105,6 +105,17 @@ export class PublicTraceController {
     res.send(png);
   }
 
+  @Get('lookup-catalog')
+  @ApiOperation({
+    summary: 'Distinct label segment combinations for lookup filters — no auth required',
+    description:
+      'Returns unique pool / harvest / presentation / packaging tuples parsed from existing lot codes. Used to narrow public trace lookup dropdowns.',
+  })
+  @ApiResponse({ status: 200, description: 'Catalog entries (may be empty)' })
+  getLookupCatalog() {
+    return this.lotsService.getPublicLookupCatalog();
+  }
+
   @Get('resolve')
   @ApiOperation({
     summary: 'Resolve lot code(s) from label segments — no auth required',

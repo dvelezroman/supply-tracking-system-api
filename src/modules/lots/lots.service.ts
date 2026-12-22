@@ -22,6 +22,7 @@ import {
 } from './lot-code.generator';
 import type { SuggestLotCodeQueryDto } from './dto/suggest-lot-code.query.dto';
 import { LotAvailabilityService } from './lot-availability.service';
+import { parseLotCodeBase } from '../../common/lot-code/parse-lot-code-base';
 
 @Injectable()
 export class LotsService {
@@ -188,6 +189,48 @@ export class LotsService {
     const base = `P${params.poolNumber}-${params.harvestMmyy}-${params.presentationSegment}-${params.packagingSegment}`;
     const rows = await this.lotsRepository.findLotCodesByBase(base);
     return { base, lotCodes: rows.map((r) => r.lotCode) };
+  }
+
+  async getPublicLookupCatalog(): Promise<{
+    entries: Array<{
+      poolNumber: number;
+      harvestMonth: number;
+      harvestYear: number;
+      harvestMmyy: string;
+      presentationSegment: string;
+      packagingSegment: string;
+    }>;
+  }> {
+    const rows = await this.lotsRepository.findAllLotCodes();
+    const seen = new Set<string>();
+    const entries: Array<{
+      poolNumber: number;
+      harvestMonth: number;
+      harvestYear: number;
+      harvestMmyy: string;
+      presentationSegment: string;
+      packagingSegment: string;
+    }> = [];
+
+    for (const { lotCode } of rows) {
+      const parsed = parseLotCodeBase(lotCode);
+      if (!parsed) continue;
+      const key = `${parsed.poolNumber}|${parsed.harvestMmyy}|${parsed.presentationSegment}|${parsed.packagingSegment}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      entries.push(parsed);
+    }
+
+    entries.sort((a, b) => {
+      if (a.poolNumber !== b.poolNumber) return a.poolNumber - b.poolNumber;
+      if (a.harvestMmyy !== b.harvestMmyy) return a.harvestMmyy.localeCompare(b.harvestMmyy);
+      if (a.presentationSegment !== b.presentationSegment) {
+        return a.presentationSegment.localeCompare(b.presentationSegment);
+      }
+      return a.packagingSegment.localeCompare(b.packagingSegment);
+    });
+
+    return { entries };
   }
 
   async findByLotCode(lotCode: string) {

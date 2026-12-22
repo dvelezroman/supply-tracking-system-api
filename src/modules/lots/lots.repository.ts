@@ -48,6 +48,14 @@ export class LotsRepository {
     });
   }
 
+  /** Distinct lot codes for public trace lookup cascading filters. */
+  findAllLotCodes() {
+    return this.prisma.lot.findMany({
+      select: { lotCode: true },
+      orderBy: { lotCode: 'asc' },
+    });
+  }
+
   findAll(params: {
     skip?: number;
     take?: number;
